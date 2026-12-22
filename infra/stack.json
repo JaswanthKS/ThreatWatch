@@ -1,0 +1,205 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "ThreatWatch CloudTrail monitoring",
+  "Resources": {
+    "History": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "TableName": "threatwatch-us-east-1",
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "actor",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "key",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "actor",
+            "KeyType": "HASH"
+          },
+          {
+            "AttributeName": "key",
+            "KeyType": "RANGE"
+          }
+        ],
+        "TimeToLiveSpecification": {
+          "Enabled": true,
+          "AttributeName": "expires"
+        }
+      }
+    },
+    "Alerts": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "TopicName": "threatwatch-us-east-1"
+      }
+    },
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/threatwatch-us-east-1",
+        "RetentionInDays": 7
+      }
+    },
+    "Execution": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ThreatWatchOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Query",
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:UpdateItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "History",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": {
+                    "Ref": "Alerts"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Logs",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Detector": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "threatwatch-us-east-1",
+        "Role": {
+          "Fn::GetAtt": [
+            "Execution",
+            "Arn"
+          ]
+        },
+        "Runtime": "python3.13",
+        "Handler": "index.handler",
+        "Code": {
+          "ZipFile": "__CODE__"
+        },
+        "MemorySize": 256,
+        "Timeout": 30,
+        "Environment": {
+          "Variables": {
+            "TABLE": {
+              "Ref": "History"
+            },
+            "TOPIC": {
+              "Ref": "Alerts"
+            }
+          }
+        }
+      }
+    },
+    "EventRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "Name": "threatwatch-us-east-1",
+        "EventPattern": {
+          "source": [
+            "aws.iam",
+            "aws.cloudtrail",
+            "aws.logs",
+            "aws.config",
+            "aws.guardduty",
+            "aws.securityhub",
+            "aws.signin"
+          ],
+          "detail-type": [
+            "AWS API Call via CloudTrail",
+            "AWS Console Sign In via CloudTrail"
+          ],
+          "detail": {
+            "eventName": "__NAMES__"
+          }
+        },
+        "State": {
+          "Ref": "Monitoring"
+        },
+        "Targets": [
+          {
+            "Id": "ThreatWatch",
+            "Arn": {
+              "Fn::GetAtt": [
+                "Detector",
+                "Arn"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "InvokePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Detector"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "EventRule",
+            "Arn"
+          ]
+        }
+      }
+    }
+  },
+  "Parameters": {
+    "Monitoring": {
+      "Type": "String",
+      "Default": "DISABLED",
+      "AllowedValues": [
+        "ENABLED",
+        "DISABLED"
+      ]
+    }
+  }
+}

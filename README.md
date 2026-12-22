@@ -6,6 +6,12 @@ ThreatWatch helps an analyst investigate sensitive AWS changes. It matches 32 Cl
 
 [Detection catalog and ATT&CK mappings](docs/rules.md) · [AWS setup and triage](docs/operations.md) · [Fictional event file](src/demo.json)
 
+## Live AWS validation
+
+On December 22, 2026, I deployed the detector with [CloudFormation](docs/cloudformation.md) in us-east-1. I reapplied the existing seven-day retention policy to the project's own log group. EventBridge delivered the CloudTrail event to Lambda, which wrote a finding to DynamoDB. The event ID, request ID and log group matched the original operation.
+
+A separate synthetic replay on the deployed function produced scores of 50 and 70. SNS accepted the second alert, duplicate invocations were suppressed and a denied request was ignored. No IAM users or credentials were created for the test. The deployment uses an existing trail and a separate confirmed email subscription.
+
 ## Why did a new key trigger an alert?
 
 A key creation scores 55 alone. In this fictional replay, the same principal just created a user. The second event earns 15 extra points and crosses the notification threshold.
@@ -56,4 +62,4 @@ The account ID and principal identifier form a SHA-256 grouping key. Role sessio
 
 The Python suite covers each rule, time boundaries, identity isolation, retries, duplicate delivery, report output and a Moto-backed DynamoDB/SNS replay. Terraform tests use a mock AWS provider. CI has read-only repository permissions and no deployment job.
 
-This is a single-region portfolio implementation. Delivery can be delayed or incomplete. Concurrent events may miss one another and older scores are never recalculated. An interrupted notification or simultaneous retry may deliver twice. The local report uses original events and can differ from live arrival order. No production delivery guarantee or live account coverage is claimed.
+This is a single-region portfolio implementation. Delivery can be delayed or incomplete. Concurrent events may miss one another and older scores are never recalculated. An interrupted notification or simultaneous retry may deliver twice. The local report uses original events and can differ from live arrival order. The live exercise verifies a single regional event path. It does not establish comprehensive coverage or a delivery guarantee.
