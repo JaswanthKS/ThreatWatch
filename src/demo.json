@@ -1,0 +1,87 @@
+[
+  {
+    "eventID": "demo-1",
+    "eventTime": "2026-12-01T14:01:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "CreateUser"
+  },
+  {
+    "eventID": "demo-2",
+    "eventTime": "2026-12-01T14:02:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "CreateAccessKey"
+  },
+  {
+    "eventID": "demo-3",
+    "eventTime": "2026-12-01T14:03:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "AttachUserPolicy"
+  },
+  {
+    "eventID": "demo-4",
+    "eventTime": "2026-12-01T14:04:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "cloudtrail.amazonaws.com",
+    "eventName": "StopLogging"
+  },
+  {
+    "eventID": "demo-5",
+    "eventTime": "2026-12-01T14:05:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "ListUsers"
+  },
+  {
+    "eventID": "demo-6",
+    "eventTime": "2026-12-01T14:06:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "CreateUser",
+    "errorCode": "AccessDenied"
+  },
+  {
+    "eventID": "demo-1",
+    "eventTime": "2026-12-01T14:01:00Z",
+    "userIdentity": {
+      "type": "IAMUser",
+      "principalId": "fictional-reviewer",
+      "accountId": "000000000000"
+    },
+    "awsRegion": "us-east-1",
+    "eventSource": "iam.amazonaws.com",
+    "eventName": "CreateUser"
+  }
+]
