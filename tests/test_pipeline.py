@@ -176,3 +176,16 @@ class Delivery(unittest.TestCase):
         with self.assertRaises(ClientError):
             self.send(DEMO[3])
         self.s.publish.assert_not_called()
+
+
+class Infrastructure(unittest.TestCase):
+    def test_event_filter(self):
+        self.assertEqual(
+            json.loads(Path("infra/events.json").read_text()),
+            sorted(a for _, a in RULES),
+        )
+
+    def test_sources(self):
+        template = Path("infra/main.tf").read_text()
+        for rule in RULES.values():
+            self.assertIn('"aws.' + rule.service + '"', template)
